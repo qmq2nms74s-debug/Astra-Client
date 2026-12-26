@@ -1,0 +1,50 @@
+name: Build Astra Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extract Astra project
+        shell: bash
+        run: |
+          test -f astra-source.zip
+          mkdir -p project
+          unzip -q astra-source.zip -d project
+
+      - name: Build mod
+        working-directory: project
+        run: gradle --no-daemon clean build
+
+      - name: Prepare single installable JAR
+        working-directory: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar_file="$(find build/libs -maxdepth 1 -type f -name 'astra-client-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | head -n 1)"
+          if [ -z "$jar_file" ]; then
+            echo "Could not find the remapped mod JAR in build/libs"
+            ls -la build/libs || true
+            exit 1
+          fi
