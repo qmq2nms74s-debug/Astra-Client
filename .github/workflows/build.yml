@@ -29,9 +29,10 @@ jobs:
       - name: Extract Astra project
         shell: bash
         run: |
-          test -f astra-source.zip
+          set -euo pipefail
+          test -f astra-source-v2.zip
           mkdir -p project
-          unzip -q astra-source.zip -d project
+          unzip -q astra-source-v2.zip -d project
 
       - name: Build mod
         working-directory: project
@@ -51,6 +52,7 @@ jobs:
           mkdir -p dist
           cp "$jar_file" dist/AstraClient.jar
           ls -lh dist/AstraClient.jar
+
       - name: Upload AstraClient.jar
         uses: actions/upload-artifact@v4
         with:
