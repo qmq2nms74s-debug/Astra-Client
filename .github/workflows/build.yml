@@ -48,3 +48,13 @@ jobs:
             ls -la build/libs || true
             exit 1
           fi
+          mkdir -p dist
+          cp "$jar_file" dist/AstraClient.jar
+          ls -lh dist/AstraClient.jar
+      - name: Upload AstraClient.jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: AstraClient-Fabric-1.21.11
+          path: project/dist/AstraClient.jar
+          if-no-files-found: error
+          retention-days: 14
